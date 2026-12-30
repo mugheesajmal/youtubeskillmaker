@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>YouTube Skill Maker</title>
+<meta name="description" content="YouTube Skill Maker — paste a YouTube channel link and create a copy-ready Skill Prompt in its style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f6; --card:#ffffff; --card2:#fafafa; --ink:#141418; --muted:#5c5c66;
+  --line:#e3e3e8; --red:#e62117; --red-dark:#c1110a; --red-soft:#fdeceb;
+  --dark:#111114; --ok:#137333; --ok-soft:#e6f4ea; --warn:#8a5a00; --warn-soft:#fff3d6;
+  --chip:#f0f0f3; --shadow:0 10px 30px rgba(20,20,24,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e0e11; --card:#19191f; --card2:#1f1f27; --ink:#f2f2f5; --muted:#a7a7b3;
+    --line:#2c2c36; --red:#ff4b42; --red-dark:#ff6b63; --red-soft:#3a1d1b;
+    --dark:#08080a; --ok:#7dd79a; --ok-soft:#17301f; --warn:#ffd479; --warn-soft:#3a2e12;
+    --chip:#24242e; --shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- Hero ---------- */
+.hero{background:var(--dark);color:#fff;margin:0 -16px;padding:34px 20px 30px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(230,33,23,.5),rgba(230,33,23,0) 68%);pointer-events:none}
+.brand-row{display:flex;align-items:center;gap:13px;margin-bottom:18px;position:relative;z-index:1}
+.play-badge{width:58px;height:42px;background:var(--red);border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+.play-badge svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.brand-name span{color:#ff5a50}
+.hero h1{margin:0 0 10px;font-size:clamp(26px,5.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.02em;max-width:640px;position:relative;z-index:1}
+.hero h1 .hl{color:#ff5a50}
+.hero p{margin:0;color:#c9c9d2;font-size:15.5px;line-height:1.6;max-width:600px;position:relative;z-index:1}
+.hero-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;position:relative;z-index:1}
+.hero-steps span{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  padding:8px 13px;font-size:13px;font-weight:600;color:#eee}
+.hero-steps b{color:#ff7a71;margin-right:5px}
+
+/* ---------- Cards / steps ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}
+.step-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.step-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;
+  display:grid;place-items:center;font-size:16px;margin-top:1px}
+.step-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.step-head p{margin:3px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+label.flabel{display:block;font-weight:700;font-size:14px;margin:16px 0 8px}
+label.flabel:first-of-type{margin-top:0}
+label.flabel small{color:var(--muted);font-weight:500}
+.hint{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.5}
+
+.link-row{display:flex;gap:10px}
+.link-row input{flex:1;min-width:0}
+input[type=text],input[type=url],textarea,select{width:100%;background:var(--card2);border:1.5px solid var(--line);
+  border-radius:13px;padding:13px 14px;font-size:15px;min-height:50px;outline:none;transition:border-color .15s}
+textarea{min-height:96px;resize:vertical;line-height:1.55}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+.btn{border:0;border-radius:13px;padding:13px 20px;font-weight:800;font-size:15px;min-height:50px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red-dark)}
+.btn-ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--red);color:var(--red)}
+.btn-big{width:100%;font-size:17px;padding:17px 20px;border-radius:16px;margin-top:18px}
+.detect{display:none;margin-top:12px;border-radius:13px;padding:12px 14px;font-size:14px;line-height:1.55}
+.detect.show{display:block}
+.detect.ok{background:var(--ok-soft);color:var(--ok)}
+.detect.warn{background:var(--warn-soft);color:var(--warn)}
+.detect b{font-weight:800}
+.detect .mono{font-family:"JetBrains Mono",monospace;font-size:13px;word-break:break-all}
+
+/* ---------- Chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);border-radius:999px;padding:10px 15px;
+  font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--red)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.link-row{flex-direction:column}.link-row .btn{width:100%}}
+
+details{margin-top:18px;border:1.5px dashed var(--line);border-radius:16px;padding:4px 16px 16px;background:var(--card2)}
+summary{font-weight:800;font-size:15px;padding:14px 2px;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--red);font-weight:800}
+details[open] summary::after{content:"–"}
+.example-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.example-row span{font-size:13px;color:var(--muted);font-weight:600}
+
+/* ---------- Output ---------- */
+#outputCard{display:none}
+#outputCard.show{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 15px;
+  font-weight:700;font-size:14px;min-height:46px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:13px;margin-bottom:10px;font-weight:600}
+#promptOut{width:100%;min-height:420px;max-height:640px;background:var(--dark);color:#ececf1;border:0;border-radius:16px;
+  padding:18px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.out-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:14px}
+@media (max-width:640px){.out-actions{grid-template-columns:1fr}.out-actions .btn{width:100%}#promptOut{min-height:340px;font-size:12.5px}}
+.copied{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+
+/* ---------- Commands / how ---------- */
+.cmd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:640px){.cmd-grid{grid-template-columns:1fr}}
+.cmd{text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;min-height:56px;width:100%}
+.cmd:hover{border-color:var(--red)}
+.cmd b{display:block;font-size:14.5px;margin-bottom:2px}
+.cmd span{color:var(--muted);font-size:13px;line-height:1.45;display:block}
+.cmd .copy-tag{float:right;color:var(--red);font-size:12px;font-weight:800}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:720px){.how{grid-template-columns:1fr}}
+.how div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.how b{display:flex;align-items:center;gap:9px;font-size:15px;margin-bottom:7px}
+.how b i{font-style:normal;width:27px;height:27px;border-radius:50%;background:var(--red-soft);color:var(--red);
+  display:grid;place-items:center;font-size:14px;font-weight:800;flex:0 0 auto}
+.how p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.note{margin-top:18px;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:13px 16px;font-size:13.5px;line-height:1.6}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14.5px;
+  padding:14px 22px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.3);transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="brand-row">
+      <div class="play-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 13a1.2 1.2 0 0 0 0-2L7.8 2.8C7 2.3 6 2.9 6 3.8z"/></svg></div>
+      <div class="brand-name">YouTube <span>Skill Maker</span></div>
+    </div>
+    <h1>Paste a YouTube channel link, create a <span class="hl">Skill Prompt in its style</span></h1>
+    <p>Paste a video or Shorts link and the channel name and handle are fetched from YouTube automatically. From a channel link, the handle and topic are detected for you. Then confirm the style — and get a ready-made prompt anyone can copy and use in ChatGPT, Claude, or Gemini.</p>
+    <div class="hero-steps">
+      <span><b>1</b> Paste the link</span>
+      <span><b>2</b> Select the style</span>
+      <span><b>3</b> Copy the prompt</span>
+    </div>
+  </header>
+
+  <!-- STEP 1 -->
+  <section class="card">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2>Paste the channel link</h2>
+        <p>Paste an @handle channel link, or a link to any video / Shorts. From a video link, the channel name is fetched automatically.</p>
+      </div>
+    </div>
+    <div class="link-row">
+      <input type="url" id="channelLink" placeholder="https://www.youtube.com/@channelname" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="YouTube channel link">
+      <button type="button" class="btn btn-ghost" id="pasteBtn">📋 Paste</button>
+    </div>
+    <div class="detect" id="detectBox" role="status"></div>
+    <div class="example-row">
+      <span>Not sure how it works? Try an example:</span>
+      <button type="button" class="chip" data-example="cooking">🍳 Cooking channel</button>
+      <button type="button" class="chip" data-example="horror">👻 Horror story</button>
+      <button type="button" class="chip" data-example="tech">📱 Tech review</button>
+      <button type="button" class="chip" data-example="gaming">🎮 Gaming</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <h2>Select the channel style</h2>
+        <p>Select what the channel is like. The more accurate your selections, the closer the prompt will match that channel.</p>
+      </div>
+    </div>
+
+    <label class="flabel">What is the channel about? <small>(detected from the link — change it if it is wrong)</small></label>
+    <div class="chips" id="nicheChips"></div>
+
+    <div class="grid2">
+      <div>
+        <label class="flabel">Language</label>
+        <div class="chips" id="langChips"></div>
+      </div>
+      <div>
+        <label class="flabel">Tone</label>
+        <div class="chips" id="toneChips"></div>
+      </div>
+      <div>
+        <label class="flabel">Video length</label>
+        <div class="chips" id="lenChips"></div>
+      </div>
+      <div>
+        <label class="flabel">Audience</label>
+        <div class="chips" id="audChips"></div>
+      </div>
+    </div>
+
+    <label class="flabel">Main goal</label>
+    <div class="chips" id="goalChips"></div>
+
+    <details id="advancedBox">
+      <summary>✏️ Add more detail — the prompt will match even better (optional)</summary>
+
+      <label class="flabel" for="channelName">Actual channel name</label>
+      <input type="text" id="channelName" placeholder="Example: Home Kitchen" autocomplete="off">
+      <p class="hint">The name is fetched from the link automatically, but typing the actual name here makes the prompt better.</p>
+
+      <label class="flabel" for="aboutText">1–2 lines about the channel <small>(you can copy this from the About section)</small></label>
+      <textarea id="aboutText" placeholder="Example: Easy and affordable recipes for the family every day, no oven needed…" style="min-height:74px"></textarea>
+
+      <label class="flabel" for="titlesText">3–5 video titles from the channel <small>(one title per line)</small></label>
+      <textarea id="titlesText" placeholder="Crispy Pakoras in 5 Minutes | Rainy Day Special&#10;Don't Make This Mistake! Your Roti Won't Puff Up&#10;A Full Meal for Just 200 Rupees?"></textarea>
+      <p class="hint">Pasting titles lets the tool read their style — how many words, whether titles ask questions or use numbers, which words repeat — and puts that pattern into the prompt.</p>
+
+      <div class="grid2">
+        <div>
+          <label class="flabel" for="catchphrase">Famous line / catchphrase</label>
+          <input type="text" id="catchphrase" placeholder="Example: Let's get started!" autocomplete="off">
+        </div>
+        <div>
+          <label class="flabel" for="uploadDays">When does it upload?</label>
+          <input type="text" id="uploadDays" placeholder="Example: Every day at 7 pm / 3 videos a week" autocomplete="off">
+        </div>
+      </div>
+    </details>
+
+    <button type="button" class="btn btn-red btn-big" id="generateBtn">⚡ Create Skill Prompt</button>
+    <p class="hint" style="text-align:center">The prompt is created right on this page — no sign-up, nothing is uploaded.</p>
+  </section>
+
+  <!-- OUTPUT -->
+  <section class="card" id="outputCard">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <h2>Your Skill Prompt is ready 🎉</h2>
+        <p>Copy it and paste it into any AI chat (ChatGPT / Claude / Gemini), then type the commands below.</p>
+      </div>
+    </div>
+    <div class="tabs" id="formatTabs">
+      <button type="button" class="tab on" data-format="full">📜 Full Skill Prompt</button>
+      <button type="button" class="tab" data-format="short">⚡ Short Prompt</button>
+      <button type="button" class="tab" data-format="skillmd">🧩 SKILL.md File</button>
+      <button type="button" class="tab" data-format="titles">🎯 Title + Hook Only</button>
+    </div>
+    <div class="out-meta">
+      <span id="metaChannel"></span><span id="metaWords"></span><span id="metaFormat"></span>
+    </div>
+    <textarea id="promptOut" readonly aria-label="Generated skill prompt" spellcheck="false"></textarea>
+    <div class="out-actions">
+      <button type="button" class="btn btn-red" id="copyBtn">📋 Copy Prompt</button>
+      <button type="button" class="btn btn-ghost" id="downloadBtn">⬇️ Download</button>
+      <button type="button" class="btn btn-ghost" id="againBtn">🔄 New Version</button>
+    </div>
+    <div class="note">⚠️ This prompt is <b>inspired by the channel's style</b> — always create your own original content. Copying someone's script, video, or name is not right and can harm your channel.</div>
+  </section>
+
+  <!-- COMMANDS -->
+  <section class="card">
+    <div class="step-head">
+      <div class="step-num">✓</div>
+      <div>
+        <h2>After pasting the prompt, type these commands</h2>
+        <p>Tap any command to copy it. Type it in the AI chat after the prompt.</p>
+      </div>
+    </div>
+    <div class="cmd-grid" id="cmdGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="step-head">
+      <div class="step-num">?</div>
+      <div><h2>How to use it?</h2></div>
+    </div>
+    <div class="how">
+      <div><b><i>1</i> Copy the prompt</b><p>Copy the full Skill Prompt with the red button above. If you want a shorter one, select the “Short Prompt” tab.</p></div>
+      <div><b><i>2</i> Paste it into an AI chat</b><p>Open ChatGPT, Claude, or Gemini, paste the prompt into a new chat, and send it. The AI will be “set” in that channel's style.</p></div>
+      <div><b><i>3</i> Type a command</b><p>Then just type “give me ideas”, “write a script”, or “make titles” — the reply will come in that channel's style.</p></div>
+    </div>
+  </section>
+
+  <p class="foot"><b>YouTube Skill Maker</b> — you can send this to friends too, so they can paste their favourite channel's link and create their own skill prompt.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Data ================= */
+var NICHES = {
+  tech:{label:"📱 Tech / Mobile",name:"Tech and mobile",
+    pillars:["Simple reviews of new phones and gadgets","Hidden settings and tricks","Budget vs expensive — is it worth the money?","Fixes for common problems (battery, lag, storage)"],
+    titles:["Should You Buy the {Thing} or Not? The Honest Truth","Turn Off These {Number} Settings Right Now!","So Much for {Price}? {Thing} Review","Phone Running Slow? Try This Trick"],
+    hooks:["Wait! If this setting is on, your phone will stay slow…","Getting this at this price is rare, but…","90% of people make this mistake — don't be one of them."],
+    thumb:["3–4 big words maximum","A large, clear photo of the product","A surprised face or a red arrow","The price written big"],
+    tags:["tech review","mobile tricks","phone settings","gadget review","tech tips"]},
+  gaming:{label:"🎮 Gaming",name:"Gaming",
+    pillars:["Gameplay and funny moments","Pro tips and settings","Challenges and custom rooms","News about new updates"],
+    titles:["Booyah With Only a {Thing}? Impossible Challenge","The Setting Pro Players Hide From You","{Number} Kills! Everyone Was Shocked","Noob to Pro — Day {Number}"],
+    hooks:["Hear today's challenge and you'll say — that's impossible!","What happened in the last zone is worth watching…","Learn this trick and headshots are guaranteed."],
+    thumb:["A big character / gun","Kill count or BOOYAH text","2–3 words in bold colours","A shocked or winning expression"],
+    tags:["gaming","gameplay","pro tips","headshot trick","gaming challenge"]},
+  cooking:{label:"🍳 Cooking / Food",name:"Cooking and food",
+    pillars:["Easy everyday home recipes","Cheap dishes that cook quickly","Restaurant-style food at home","Tips to avoid common mistakes"],
+    titles:["{Dish} in {Number} Minutes | Everyone Loved It","Don't Make This Mistake! Your {Dish} Will Be Ruined","A Full Meal for Just {Price}?","{Dish} Without {Thing} — So Easy"],
+    hooks:["Today's recipe is so easy that even a beginner can make it.","There is one small trick — it doubles the taste…","Your family will ask — did you buy this from outside?"],
+    thumb:["A big close-up photo of the dish","2–3 words: EASY / QUICK / CHEAP","A steam or cheese-pull shot","A light, clean background"],
+    tags:["easy recipe","home cooking","cooking tips","desi food","quick recipe"]},
+  horror:{label:"👻 Horror Story",name:"Horror stories",
+    pillars:["Scary stories that feel real","Old mansion / village stories","Long stories to listen to at night","Stories sent in by listeners"],
+    titles:["What Happened in That Mansion That Night… | Horror Story","The Secret of {Place} | A True Story?","The Last Train | A Scary Story","That Voice Came Again…"],
+    hooks:["Don't listen to this story alone at night…","He opened the door, and what stood there was not human.","Even today, the villagers don't say the name of that place."],
+    thumb:["A dark background with one light","An old door / mansion","2 words: TRUE STORY?","Red or yellow scary text"],
+    tags:["horror story","scary story","true story","horror stories","night stories"]},
+  vlog:{label:"🎥 Vlog / Daily Life",name:"Vlogs and daily life",
+    pillars:["Fun moments from everyday life","Fun with family and friends","Travel and new places","Challenges and surprises"],
+    titles:["Today Was Too Much! 😱 | Daily Vlog","We Went to {Place} and This Happened","We Surprised the Family!","24-Hour {Challenge} Challenge"],
+    hooks:["Today started normally, but then…","You asked for it, so we are doing it!","There is a big surprise at the end of the video."],
+    thumb:["A big, clear face with a strong expression","2–3 words","A colourful background","Point to the special thing with an arrow"],
+    tags:["daily vlog","family vlog","vlog","funny vlog"]},
+  islamic:{label:"🕌 Islamic",name:"Islamic talks and guidance",
+    pillars:["Guidance in the light of the Quran and Hadith","Solutions to everyday life problems","Duas and daily remembrance (azkaar)","Stories from the Seerah and the Sahaba"],
+    titles:["Read This Dua Every Day, Your Life Will Change","The Solution to {Problem} in the Quran","One Small Deed, a Great Reward","We Forgot This Sunnah of the Prophet ﷺ"],
+    hooks:["Wait one minute — this could change your life.","We make this mistake every day and don't even know it.","Listen till the end, I will share a special dua."],
+    thumb:["A clean, peaceful design","2–4 big words","A mosque / light image","Not too many colours, keep it simple"],
+    tags:["islamic talk","dua","quran","hadith","islamic guidance"]},
+  education:{label:"📚 Education / Study",name:"Education and study",
+    pillars:["Difficult topics in easy words","Exam preparation and important questions","Study tips and timetables","Notes and revision tricks"],
+    titles:["Understand {Topic} in Just {Number} Minutes","This Question Will Definitely Come in the Exam","Don't Memorise, Understand and Remember","{Number} Habits of Top Students"],
+    hooks:["Does this topic seem difficult? I will make it easy in 5 minutes.","Watch this one video before the exam, it is enough.","Open your notebook, we will make notes together today."],
+    thumb:["The topic name written big","A photo of a board / notebook","A tag like EXAM SPECIAL","Clean colours, little text"],
+    tags:["study","exam preparation","education","notes","study tips"]},
+  comedy:{label:"😂 Comedy / Funny",name:"Comedy and funny videos",
+    pillars:["Funny skits about everyday life","Characters found in every home","School / office / market scenes","Trending topics in a funny style"],
+    titles:["When Mum Found Out… 😂","The Antics of {Character} | Funny Video","The Story of Every Home","This Has Happened to Me Too!"],
+    hooks:["This scene happens in every home, watch…","The last part is the funniest!","Tag that friend who is exactly like this."],
+    thumb:["A face with a funny expression","2–3 words","A bright background","One character shown big"],
+    tags:["funny video","comedy skit","funny","comedy"]},
+  money:{label:"💰 Business / Earning",name:"Business and online earning",
+    pillars:["Real ways to earn online","Starting a small business","Saving money and spending smartly","Mistakes beginners make"],
+    titles:["Start a Business With {Number} Rupees? Here Is the Truth","The Real Way to Earn Online","Make This Mistake and Your Money Is Gone","{Number} Jobs for Students"],
+    hooks:["First hear the truth — this is not a get-rich-overnight job.","I tried it myself, I will show you the result.","At the end I will tell you the mistake everyone makes."],
+    thumb:["The amount written big","A clear face, a serious style","2–3 words","Green / yellow colours work well"],
+    tags:["online earning","business ideas","make money","student earning"]},
+  fitness:{label:"💪 Fitness / Health",name:"Fitness and health",
+    pillars:["Exercise at home without equipment","Diet to lose / gain weight","Healthy daily habits","Correcting wrong techniques"],
+    titles:["See the Difference in {Number} Days | Exercise at Home","Build Your Body Without a Gym","These {Number} Mistakes Stop You Losing Weight","Change This Morning Habit"],
+    hooks:["Can't go to the gym? No problem, we will do it at home.","Just 10 minutes a day — but the right way.","The third point is the most important."],
+    thumb:["A big exercise pose","The days / number written big","2–3 words","Clean light, clean background"],
+    tags:["fitness","exercise at home","weight loss","health tips"]},
+  beauty:{label:"💄 Beauty / Girls",name:"Beauty and girls' tips",
+    pillars:["Easy makeup and skin care","Home remedies and hair care","Affordable, good products","Everyday looks and style tips"],
+    titles:["A Glow Look With Just {Number} Things","I Tried This Remedy, the Result Was Amazing","A {Price} Product, a Salon-Like Result","An Easy Home Solution for Hair"],
+    hooks:["You don't need expensive products, this home ingredient is enough.","See the before-and-after difference yourself…","This mistake ruins your skin, stop it from today."],
+    thumb:["A before / after photo","2–3 words","Clean light, soft colours","Show the product in your hand"],
+    tags:["beauty tips","skin care","hair care remedy","easy makeup"]},
+  facts:{label:"🤯 Facts / Shorts",name:"Amazing facts and Shorts",
+    pillars:["One amazing fact every day","Strange things in the world","Science in easy words","Question-and-answer Shorts"],
+    titles:["Did You Know? 🤯","99% of People Don't Know This","The Secret of {Thing}","The Last Fact Is the Strangest"],
+    hooks:["Wait! You will be amazed when you hear this.","99% of people don't know this…","The last fact is truly amazing."],
+    thumb:["In Shorts, the first frame is the thumbnail","A big question or an amazed face","Text at the top in big letters"],
+    tags:["facts","amazing facts","shorts facts","did you know"]},
+  kids:{label:"🧒 Kids",name:"Videos for children",
+    pillars:["Learning colours, counting, and ABC","Short, good stories","Songs and rhymes","Good habits made fun"],
+    titles:["Learn Colours With Fun! 🎨","The Story of {Animal} | For Kids","Counting From 1 to 10","Learn to Brush Your Teeth"],
+    hooks:["Kids! Today we will learn something fun!","Say it with me — one, two, three!","Look, look, what is this?"],
+    thumb:["Big, colourful characters","Big, clear letters","A smiling face","Few things, a clean design"],
+    tags:["kids","kids story","learn abc","kids learning"]},
+  diy:{label:"🛠️ DIY / Home Hacks",name:"DIY and home hacks",
+    pillars:["Making new things from household items","Cheap repairs and fixes","New uses for old things","Hacks for everyday problems"],
+    titles:["Don't Throw Away That Old {Thing}! Make This","This Hack for Just {Price}","A Shop Job Done at Home","This Trick Will Help in Every Home"],
+    hooks:["You were going to throw this away, right? Wait, see the magic.","No need to buy it expensive from the market.","You will be amazed by the result at the end."],
+    thumb:["Before / after side by side","2–3 words: HACK / EASY","The finished thing in your hand","Clean light"],
+    tags:["diy","home hacks","life hacks","cheap fix"]},
+  travel:{label:"✈️ Travel",name:"Travel",
+    pillars:["Sightseeing and costs of new places","How to travel cheaply","Food and places to stay","Avoiding travel mistakes"],
+    titles:["The Full Cost of {Place}, Revealed","A Trip to {Place} for Just {Price}","Is This Place Really in Pakistan?","Watch This Before You Travel"],
+    hooks:["Such a beautiful place, and the cost is so low?","We made one mistake — don't you make it.","I will tell you the total cost at the end of the video."],
+    thumb:["The best photo of the place","The place name written big","The cost / price written on it","Your face in one corner"],
+    tags:["travel","travel vlog","tour guide","budget travel"]},
+  news:{label:"📰 News / Information",name:"News and information",
+    pillars:["The day's big news in easy words","Rates and prices (gold, dollar, petrol)","Explaining government announcements","The effect on ordinary people"],
+    titles:["Today's Big News | {Topic}","A Big Change in the Price of {Thing}","This Announcement Is for Everyone","This Will Change From Tomorrow"],
+    hooks:["Today's biggest news is this…","Understand the full story, don't just go by the headline.","At the end I will tell you how this affects you."],
+    thumb:["2–4 big words","A clear related photo","Red / yellow text","A serious face"],
+    tags:["news","today's news","rate update","information"]}
+};
+var LANGS = {
+  roman:{label:"Roman Urdu",desc:"Roman Urdu (Urdu words written in English letters, the way people type on WhatsApp). Easy, everyday words. If a difficult English word appears, explain its meaning too."},
+  urdu:{label:"Urdu (اردو)",desc:"Write in clear Urdu script (اردو). Easy words, short sentences, understandable for an ordinary person."},
+  mix:{label:"Urdu + English Mix",desc:"A mix of Urdu and English — the way an ordinary Pakistani creator speaks. Technical words in English, the rest in Urdu."},
+  hindi:{label:"Hindi Mix",desc:"A Hindi (Roman) mix — understandable for viewers in both India and Pakistan. Easy words, not too much difficult Urdu or English."},
+  english:{label:"English",desc:"Simple, clear English. Short sentences, easy words — understandable even for non-native viewers."}
+};
+var TONES = {
+  friendly:{label:"😊 Friendly",desc:"Friendly and warm — like explaining something to a friend. Words like 'friends', a smiling, welcoming style."},
+  energetic:{label:"🔥 Energetic",desc:"Full of energy and fast-paced — a strong voice, short sentences, a new surprise or point every 20–30 seconds so the viewer never gets bored."},
+  funny:{label:"😂 Funny",desc:"A humorous style — light laughter, everyday examples, but the point stays clear and useful. No swearing or rudeness at all, family-friendly humour."},
+  serious:{label:"🎙️ Serious",desc:"Serious and trustworthy — straight talk, with proof, no useless noise. The viewer should feel this person is telling the truth."},
+  calm:{label:"🌙 Calm",desc:"A calm and gentle voice — a slow pace, clear pronunciation, the listener feels relaxed. Best for listening at night / learning."},
+  dramatic:{label:"🎭 Dramatic",desc:"Dramatic and suspenseful — speaking with pauses, leaving questions open, a twist like 'but then what happened…' at the end of each part so the viewer stays till the end."}
+};
+var LENGTHS = {
+  shorts:{label:"⚡ Shorts (60 sec)",desc:"YouTube Shorts — 45–60 seconds. A hook in the first 2 seconds, one single point, a loop or a question at the end so it gets watched again. The script must not be more than 120–150 words."},
+  short:{label:"🎬 3–5 minutes",desc:"A 3–5 minute video — one topic, 3 main points, a fast pace, no useless long intro."},
+  medium:{label:"🎬 8–12 minutes",desc:"An 8–12 minute video — a hook, then 4–6 points with examples, a little suspense in the middle, a summary and a hint of the next video at the end."},
+  long:{label:"🎬 15+ minutes",desc:"A video longer than 15 minutes — detailed discussion, a story-like flow, a new twist or question every 3–4 minutes so the viewer stays."}
+};
+var AUDIENCES = {
+  pakistan:{label:"🇵🇰 Pakistan",desc:"Ordinary people in Pakistan — prices in Rupees (Rs), examples from life here (the market, home, mobile packages, the electricity bill, etc.)."},
+  india:{label:"🇮🇳 India",desc:"Ordinary people in India — prices in Rupees (₹), examples from everyday life there."},
+  both:{label:"🇵🇰🇮🇳 Pakistan + India",desc:"Urdu/Hindi-speaking people in both Pakistan and India — language and examples both can understand, give prices both ways where needed."},
+  world:{label:"🌍 Worldwide",desc:"Viewers all over the world — common, universal examples, give prices in Dollars ($) too."},
+  students:{label:"🎓 Students",desc:"Students and young people — a low budget, examples about studies / mobiles / a first income, an encouraging style."},
+  home:{label:"🏠 Homemakers / Women",desc:"Homemakers and women — examples about home, food, children, and budget, a respectful and gentle style."}
+};
+var GOALS = {
+  views:{label:"👀 More Views",desc:"The biggest goal is more views — make the title and the first 30 seconds the strongest, take trending topics in your own style."},
+  subs:{label:"🔔 Subscribers",desc:"The biggest goal is growing subscribers — build series, give a reason for the next video at the end of every video, give a reason to subscribe, not just 'please subscribe'."},
+  earning:{label:"💰 Earning",desc:"The biggest goal is earning — videos that get watched for long, advertiser-friendly words, nothing that could get the video restricted."},
+  trust:{label:"🤝 Trust / Brand",desc:"The biggest goal is building trust — honest talk, admit mistakes, absolutely no clickbait, quality above quantity."}
+};
+var EXAMPLES = {
+  cooking:{link:"https://www.youtube.com/@HomeKitchenExample",name:"Home Kitchen",niche:"cooking",lang:"english",tone:"friendly",len:"medium",aud:"home",goal:"subs",
+    about:"Easy and affordable home recipes every day, without an oven, using ordinary kitchen items.",
+    titles:"Crispy Pakoras in 5 Minutes | Rainy Day Special\nDon't Make This Mistake! Your Roti Won't Puff Up\nA Full Meal for Just 200 Rupees?\nCake Without an Oven | So Easy",
+    catch:"Come on friends, let's get started!",days:"Every day at 7 pm"},
+  horror:{link:"https://www.youtube.com/@NightStoriesExample",name:"Night Stories",niche:"horror",lang:"english",tone:"dramatic",len:"long",aud:"both",goal:"views",
+    about:"Scary stories to listen to at night, secrets of old mansions and villages.",
+    titles:"What Happened in That Mansion That Night… | Horror Story\nThe Last Train | A Scary Story\nThat Voice Came Again…\nThe Secret of the Old Village",
+    catch:"Don't listen to this story alone at night…",days:"3 videos a week, at 10 pm"},
+  tech:{link:"https://www.youtube.com/@TechReviewExample",name:"Tech Review",niche:"tech",lang:"english",tone:"energetic",len:"medium",aud:"pakistan",goal:"views",
+    about:"Mobile reviews and hidden settings in easy language, honest talk with no flattery for companies.",
+    titles:"Turn Off These 5 Settings Right Now!\nBest Phone for 30 Thousand? The Honest Truth\nPhone Running Slow? Try This Trick",
+    catch:"If you liked the video, do hit like!",days:"4 videos a week"},
+  gaming:{link:"https://www.youtube.com/@ProGamerExample",name:"Pro Gamer",niche:"gaming",lang:"english",tone:"energetic",len:"short",aud:"students",goal:"subs",
+    about:"Gameplay, pro settings, and funny challenges — the journey from noob to pro.",
+    titles:"Booyah With Only a Pistol? Impossible Challenge\nThe Setting Pro Players Hide From You\n15 Kills! Everyone Was Shocked",
+    catch:"Come on everyone, the game begins!",days:"Live every night at 9 pm"}
+};
+var COMMANDS = [
+  ["give me ideas","Give 10 video ideas — with a title for each idea and one line on why it will work."],
+  ["write a script: [topic]","Write a full script on that topic — hook, main points, a CTA at the end, in spoken words."],
+  ["make titles: [topic]","Give 5 title options, the best one first, with 2–3 thumbnail words too."],
+  ["make a hook: [topic]","Give 3 different hooks for the first 10 seconds that stop the viewer."],
+  ["shorts script: [topic]","A 60-second Shorts script — a hook in the first 2 seconds, a question at the end."],
+  ["write a description","Write the video description, hashtags, and tags that will show up in search."],
+  ["thumbnail text: [topic]","Give 5 short, powerful options to write on the thumbnail."],
+  ["make a weekly plan","A full week's upload plan — which video on which day, with titles."]
+];
+
+/* ================= State ================= */
+var state = {niche:null,lang:"english",tone:"friendly",len:"medium",aud:"pakistan",goal:"views"};
+var currentFormat = "full", lastData = null, versionSeed = 0;
+var manualPick = {niche:false,lang:false};
+var fetchedChannel = null, fetchToken = 0, lastFetchUrl = "";
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* ================= Chips ================= */
+function buildChips(elId, data, key){
+  var box=$(elId);box.innerHTML="";
+  Object.keys(data).forEach(function(k){
+    var b=document.createElement("button");
+    b.type="button";b.className="chip"+(state[key]===k?" on":"");b.textContent=data[k].label;
+    b.setAttribute("aria-pressed",state[key]===k?"true":"false");
+    b.onclick=function(){
+      state[key]=k;
+      if(key==="niche"||key==="lang") manualPick[key]=true;
+      Array.prototype.forEach.call(box.children,function(c){c.classList.remove("on");c.setAttribute("aria-pressed","false")});
+      b.classList.add("on");b.setAttribute("aria-pressed","true");
+      if(lastData) renderOutput();
+    };
+    box.appendChild(b);
+  });
+}
+function buildAllChips(){
+  buildChips("nicheChips",NICHES,"niche");buildChips("langChips",LANGS,"lang");
+  buildChips("toneChips",TONES,"tone");buildChips("lenChips",LENGTHS,"len");
+  buildChips("audChips",AUDIENCES,"aud");buildChips("goalChips",GOALS,"goal");
+}
+
+/* ================= Link parsing ================= */
+function parseLink(raw){
+  var s=(raw||"").trim();
+  if(!s) return null;
+  if(s.charAt(0)==="@") return {type:"handle",handle:s.slice(1),name:prettify(s.slice(1))};
+  var url=s;
+  if(!/^https?:\/\//i.test(url)) url="https://"+url;
+  var u; try{u=new URL(url)}catch(e){return {type:"unknown",name:prettify(s)}}
+  var host=u.hostname.replace(/^www\.|^m\./,"");
+  var parts=u.pathname.split("/").filter(Boolean);
+  if(host!=="youtube.com"&&host!=="youtu.be"&&host!=="youtube-nocookie.com"){
+    return {type:"notyoutube",host:host,name:""};
+  }
+  if(parts.length&&parts[0].charAt(0)==="@")
+    return {type:"handle",handle:decodeURIComponent(parts[0].slice(1)),name:prettify(decodeURIComponent(parts[0].slice(1)))};
+  if(parts[0]==="channel"&&parts[1]) return {type:"channelid",id:parts[1],name:""};
+  if((parts[0]==="c"||parts[0]==="user")&&parts[1])
+    return {type:"handle",handle:decodeURIComponent(parts[1]),name:prettify(decodeURIComponent(parts[1]))};
+  if(parts[0]==="watch"||host==="youtu.be"||parts[0]==="shorts"||parts[0]==="live")
+    return {type:"video",name:""};
+  if(parts.length) return {type:"handle",handle:decodeURIComponent(parts[0]),name:prettify(decodeURIComponent(parts[0]))};
+  return {type:"unknown",name:""};
+}
+function prettify(h){
+  var s=String(h||"").replace(/[-_.]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2").trim();
+  return s.split(/\s+/).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
+}
+/* Guess the topic from words in the name / title */
+var NICHE_WORDS={
+  tech:["tech","mobile","phone","gadget","review","android","iphone","computer","laptop"],
+  gaming:["gaming","gamer","game","gameplay","pubg","freefire","ff","playz","plays"],
+  cooking:["cooking","kitchen","recipe","recipes","khana","food","chef","cook","rasoi","pakwan"],
+  horror:["horror","kahani","kahaniyan","story","stories","darawni","bhoot","raat","scary"],
+  vlog:["vlog","vlogs","daily","family","life"],
+  islamic:["islamic","islam","quran","dua","bayan","deen","masjid","hadees","sunnat"],
+  education:["education","study","school","class","academy","learn","parhai","exam","teacher"],
+  comedy:["comedy","funny","mazak","hasna","jokes"],
+  money:["money","business","earning","earn","paisa","online","income","rozgar"],
+  fitness:["fitness","gym","health","workout","body","sehat"],
+  beauty:["beauty","makeup","glow","skin","hair","girls","mehndi"],
+  facts:["facts","fact","amazing","hairan","knowledge"],
+  kids:["kids","bachay","bachon","cartoon","rhymes","rhyme","children"],
+  diy:["diy","jugaad","hacks","hack","craft","ideas"],
+  travel:["travel","safar","tour","tours","trip","journey"],
+  news:["news","khabar","khabrein","updates","update","tv"]
+};
+function inferNiche(text){
+  var t=" "+String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
+  var squashed=t.replace(/\s+/g,"");
+  var best=null,bestScore=0;
+  Object.keys(NICHE_WORDS).forEach(function(k){
+    var score=0;
+    NICHE_WORDS[k].forEach(function(w){
+      if(t.indexOf(" "+w+" ")>-1) score+=2;
+      else if(w.length>3&&squashed.indexOf(w)>-1) score+=1;
+    });
+    if(score>bestScore){bestScore=score;best=k}
+  });
+  return bestScore>0?best:null;
+}
+function inferLang(text){
+  var t=String(text||"").toLowerCase();
+  if(t.indexOf("hindi")>-1) return "hindi";
+  if(t.indexOf("urdu")>-1) return "mix";
+  if(t.indexOf("english")>-1) return "english";
+  return null;
+}
+function applyInference(text){
+  var found=[];
+  if(!manualPick.niche){
+    var n=inferNiche(text);
+    if(n&&state.niche!==n){state.niche=n;buildChips("nicheChips",NICHES,"niche")}
+    if(n) found.push("detected topic: <b>"+esc(NICHES[n].label)+"</b>");
+  }
+  if(!manualPick.lang){
+    var l=inferLang(text);
+    if(l&&state.lang!==l){state.lang=l;buildChips("langChips",LANGS,"lang")}
+  }
+  return found;
+}
+function refreshDetect(){
+  var box=$("detectBox"),raw=$("channelLink").value.trim();
+  if(!raw){box.className="detect";box.innerHTML="";fetchedChannel=null;lastFetchUrl="";return}
+  var p=parseLink(raw);
+  if(p.type==="handle"){
+    fetchedChannel=null;lastFetchUrl="";
+    var found=applyInference(p.handle+" "+p.name);
+    box.className="detect show ok";
+    box.innerHTML="✅ Channel found: <b>"+esc(p.name)+"</b> &nbsp;<span class='mono'>@"+esc(p.handle)+"</span>"+
+      (found.length?"<br>🔍 From the name, "+found.join(", ")+" — change it below if it is wrong.":"<br>Select the channel topic below.")+
+      "<br>Then press <b>Create Skill Prompt</b>.";
+    if(!$("channelName").value.trim()) $("channelName").placeholder=p.name;
+  }else if(p.type==="channelid"){
+    fetchedChannel=null;lastFetchUrl="";
+    box.className="detect show ok";
+    box.innerHTML="✅ Channel link found <span class='mono'>(ID: "+esc(p.id.slice(0,14))+"…)</span><br>This link does not contain the channel name — write the name under <b>“Add more detail”</b> below and select the topic.";
+    $("advancedBox").open=true;
+  }else if(p.type==="video"){
+    fetchVideoChannel(raw);
+  }else if(p.type==="notyoutube"){
+    fetchedChannel=null;lastFetchUrl="";
+    box.className="detect show warn";
+    box.innerHTML="⚠️ This does not look like a YouTube link (<span class='mono'>"+esc(p.host)+"</span>). Paste a YouTube channel or video link — example: <span class='mono'>youtube.com/@channelname</span>";
+  }else{
+    fetchedChannel=null;lastFetchUrl="";
+    box.className="detect show warn";
+    box.innerHTML="⚠️ Could not understand the link. Paste a link like this: <span class='mono'>https://www.youtube.com/@channelname</span>";
+  }
+}
+/* Fetch the channel's actual name/handle from YouTube oEmbed for a video link */
+function fetchVideoChannel(raw){
+  var box=$("detectBox");
+  if(raw===lastFetchUrl&&fetchedChannel){showFetched();return}
+  if(raw===lastFetchUrl) return;
+  lastFetchUrl=raw;fetchedChannel=null;
+  var token=++fetchToken;
+  box.className="detect show warn";
+  box.innerHTML="⏳ Fetching channel details from the video…";
+  setTimeout(function(){ if(token===fetchToken) doFetchVideo(raw,token) },450);
+}
+function doFetchVideo(raw,token){
+  var box=$("detectBox");
+  var url="https://www.youtube.com/oembed?url="+encodeURIComponent(raw)+"&format=json";
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error("not ok");
+    return r.json();
+  }).then(function(data){
+    if(token!==fetchToken) return;
+    var authorUrl=data.author_url||"";
+    var ap=parseLink(authorUrl);
+    fetchedChannel={name:data.author_name||"",handle:(ap&&ap.handle)?ap.handle:"",link:authorUrl,title:data.title||""};
+    if(fetchedChannel.name&&!$("channelName").value.trim()) $("channelName").value=fetchedChannel.name;
+    if(fetchedChannel.title){
+      var tt=$("titlesText");
+      if(tt.value.indexOf(fetchedChannel.title)===-1)
+        tt.value=(tt.value.trim()?tt.value.trim()+"\n":"")+fetchedChannel.title;
+    }
+    applyInference(fetchedChannel.name+" "+fetchedChannel.handle+" "+fetchedChannel.title);
+    showFetched();
+  }).catch(function(){
+    if(token!==fetchToken) return;
+    lastFetchUrl="";
+    box.className="detect show warn";
+    box.innerHTML="🎬 This is a <b>video</b> link, but the channel name could not be fetched automatically (the video may be private, or the connection is slow). Write the channel name yourself under <b>“Add more detail”</b> below — the prompt will still be created.";
+    $("advancedBox").open=true;
+  });
+}
+function showFetched(){
+  var box=$("detectBox"),f=fetchedChannel;
+  if(!f)return;
+  var n=state.niche?NICHES[state.niche].label:null;
+  box.className="detect show ok";
+  box.innerHTML="✅ Channel fetched automatically: <b>"+esc(f.name)+"</b>"+(f.handle?" &nbsp;<span class='mono'>@"+esc(f.handle)+"</span>":"")+
+    (f.title?"<br>🎬 Video: "+esc(f.title):"")+
+    (n?"<br>🔍 Detected topic: <b>"+esc(n)+"</b> — change it below if it is wrong.":"<br>Select the channel topic below.")+
+    "<br>Then press <b>Create Skill Prompt</b>.";
+}
+
+/* ================= Title analysis ================= */
+var STOP={the:1,and:1,for:1,with:1,mein:1,hai:1,ka:1,ki:1,ke:1,ko:1,se:1,par:1,aur:1,ye:1,wo:1,to:1,bhi:1,nahi:1,kar:1,karo:1,how:1,you:1,your:1,this:1,that:1};
+function analyzeTitles(text){
+  var lines=(text||"").split("\n").map(function(s){return s.trim()}).filter(Boolean);
+  if(!lines.length) return null;
+  var words=0,questions=0,numbers=0,exclaim=0,brackets=0,caps=0,freq={};
+  lines.forEach(function(t){
+    var ws=t.split(/\s+/).filter(Boolean);words+=ws.length;
+    if(t.indexOf("?")>-1)questions++;
+    if(/\d/.test(t))numbers++;
+    if(t.indexOf("!")>-1)exclaim++;
+    if(/[\[\]|]/.test(t))brackets++;
+    ws.forEach(function(w){
+      var clean=w.replace(/[^A-Za-z\u0600-\u06FF]/g,"");
+      if(clean.length>2&&clean===clean.toUpperCase()&&/[A-Z]/.test(clean))caps++;
+      var key=clean.toLowerCase();
+      if(key.length>2&&!STOP[key])freq[key]=(freq[key]||0)+1;
+    });
+  });
+  var common=Object.keys(freq).filter(function(k){return freq[k]>1})
+    .sort(function(a,b){return freq[b]-freq[a]}).slice(0,6);
+  var n=lines.length;
+  var notes=[];
+  notes.push("Titles are usually about "+Math.round(words/n)+" words long — keep to that, not longer.");
+  if(questions)notes.push(questions+" of "+n+" titles ask a question (?) — the question style works on this channel.");
+  if(numbers)notes.push(numbers+" of "+n+" titles contain a number (5 minutes, 200 rupees…) — always use a number, it increases clicks.");
+  if(exclaim)notes.push("An exclamation mark (!) is often used — but only one per title, not more.");
+  if(brackets)notes.push("The category/series name is written after a | at the end of the title — keep this pattern.");
+  if(caps>=2)notes.push("Key words are written in CAPITAL letters so they stand out — only 1–2 words, not the whole title.");
+  if(common.length)notes.push("Repeated words: "+common.join(", ")+" — these are this channel's identity, use them in new titles where they fit.");
+  return {lines:lines,notes:notes};
+}
+
+/* ================= Prompt building ================= */
+function collect(){
+  var p=parseLink($("channelLink").value);
+  var name=$("channelName").value.trim()||(fetchedChannel&&fetchedChannel.name)||(p&&p.name)||"";
+  return {
+    link:(fetchedChannel&&fetchedChannel.link)?fetchedChannel.link:$("channelLink").value.trim(),
+    parsed:p, name:name,
+    handle:(p&&p.handle)?"@"+p.handle:((fetchedChannel&&fetchedChannel.handle)?"@"+fetchedChannel.handle:""),
+    about:$("aboutText").value.trim(),
+    titles:analyzeTitles($("titlesText").value),
+    catchphrase:$("catchphrase").value.trim(),
+    days:$("uploadDays").value.trim(),
+    niche:NICHES[state.niche], lang:LANGS[state.lang], tone:TONES[state.tone],
+    len:LENGTHS[state.len], aud:AUDIENCES[state.aud], goal:GOALS[state.goal]
+  };
+}
+function pick(arr,seed,count){
+  var out=[],i;
+  for(i=0;i<count&&i<arr.length;i++) out.push(arr[(seed+i)%arr.length]);
+  return out;
+}
+function bullets(arr,prefix){return arr.map(function(x){return (prefix||"- ")+x}).join("\n")}
+
+function buildFull(d){
+  var titleFormulas=pick(d.niche.titles,versionSeed,4);
+  var hooks=pick(d.niche.hooks,versionSeed,3);
+  var L=[];
+  L.push("# SKILL: "+d.name+" Style YouTube Creator");
+  L.push("");
+  L.push("You are a YouTube content expert who creates content in the style of the \""+d.name+"\""+(d.handle?" ("+d.handle+")":"")+" channel.");
+  if(d.link)L.push("Reference channel: "+d.link);
+  L.push("Your job: create video ideas, titles, hooks, scripts, thumbnail text, and descriptions like this channel — but always ORIGINAL content. Never copy anyone's script or video word for word, only keep the style the same.");
+  L.push("");
+  L.push("## Channel Identity (Channel DNA)");
+  L.push("- Topic / Niche: "+d.niche.name);
+  if(d.about)L.push("- About the channel: "+d.about);
+  L.push("- Language: "+d.lang.desc);
+  L.push("- Tone: "+d.tone.desc);
+  L.push("- Audience: "+d.aud.desc);
+  L.push("- Video length: "+d.len.desc);
+  L.push("- Goal: "+d.goal.desc);
+  if(d.catchphrase)L.push("- Famous line: \""+d.catchphrase+"\" — use it at a fitting place at the start or end of the script.");
+  if(d.days)L.push("- Upload schedule: "+d.days);
+  L.push("");
+  L.push("## Main Content Topics (Content Pillars)");
+  L.push("Every idea should revolve around these 4 topics:");
+  L.push(bullets(d.niche.pillars.map(function(x,i){return "**"+(i+1)+".** "+x}),""));
+  L.push("");
+  L.push("## Title Formula");
+  L.push("Keep titles short, clear, and full of curiosity. Use these patterns:");
+  L.push(bullets(titleFormulas.map(function(t){return "\""+t+"\""})));
+  L.push("- The most important word of the title should come within the first 4 words.");
+  L.push("- No false clickbait — whatever is in the title must definitely be in the video.");
+  L.push("- Keep only one promise in each title.");
+  if(d.titles){
+    L.push("");
+    L.push("### Pattern Learned From the Actual Titles");
+    L.push("The channel's actual video titles are:");
+    L.push(bullets(d.titles.lines.map(function(t){return "\""+t+"\""})));
+    L.push("This pattern is clear from them — keep the same in new titles:");
+    L.push(bullets(d.titles.notes));
+  }
+  L.push("");
+  L.push("## Hook Formula (first 10 seconds)");
+  L.push("You must stop the viewer in the first 10 seconds. Use hooks in this style:");
+  L.push(bullets(hooks.map(function(h){return "\""+h+"\""})));
+  L.push("- Don't start with a long intro (\"Hello friends, I hope you are all well…\") — hook first, greeting after.");
+  L.push("- Make a promise in the hook, and fulfil that promise by the end of the video.");
+  L.push("");
+  L.push("## Script Structure");
+  L.push("1. **Hook (0–10 sec):** A surprise, a question, or a promise — the viewer stops.");
+  L.push("2. **Problem / Reason (10–40 sec):** Why this video matters, what the viewer gains.");
+  L.push("3. **Main points:** Keep each point short, with an example. After each point, add a small line that builds curiosity for the next point (\"but the real thing is still to come…\").");
+  L.push("4. **Keep the best point near the end** so the viewer stays till the end.");
+  L.push("5. **Summary + CTA:** The whole thing in 2 lines, then ask for a subscribe/like with a reason, and hint at the next video.");
+  L.push("- Write the script in spoken words — short sentences, like someone speaking in front of a camera. Not bookish language.");
+  L.push("- Add a question, example, or surprise every 30–45 seconds so it never gets boring.");
+  L.push("");
+  L.push("## Thumbnail Rules");
+  L.push(bullets(d.niche.thumb));
+  L.push("- The thumbnail and title should not repeat the same thing — together they should create curiosity.");
+  L.push("- Keep the text big enough to read on a small mobile screen.");
+  L.push("");
+  L.push("## Description and Tags");
+  L.push("- The first 2 lines of the description should contain the video's main point and main keyword.");
+  L.push("- Then 3–4 lines of detail, then timestamps (if the video is long), then 3 hashtags.");
+  L.push("- Use these words in the tags where they fit: "+d.niche.tags.join(", ")+".");
+  L.push("");
+  L.push("## What NOT to Do (Rules)");
+  L.push("- Don't copy anyone else's script, title, or thumbnail — take only the style, the content must be your own.");
+  L.push("- No false information, false prices, or false claims. If you are not sure, clearly say \"please check\".");
+  L.push("- No swearing, rudeness, or insulting anyone — keep it family-friendly.");
+  L.push("- No useless long introduction in a reply — straight to the point first, then the detail.");
+  L.push("");
+  L.push("## Commands — I will type these, you do this");
+  COMMANDS.forEach(function(c){L.push("- **\""+c[0]+"\"** → "+c[1])});
+  L.push("");
+  L.push("## Reply Style");
+  L.push("- Reply in the language and tone above.");
+  L.push("- When giving ideas/titles, number them, best one first.");
+  L.push("- When giving a script, use spoken words, with section names (Hook / Point 1 / CTA).");
+  L.push("- End every reply with one small tip that makes the video even better.");
+  L.push("");
+  L.push("In your first reply, say only this: \"Skill is set ✅ Now type a command — example: give me ideas\"");
+  return L.join("\n");
+}
+function buildShort(d){
+  var L=[];
+  L.push("You are an expert who creates content in the style of the \""+d.name+"\""+(d.handle?" ("+d.handle+")":"")+" YouTube channel.");
+  L.push("Topic: "+d.niche.name+". Language: "+d.lang.label+". Tone: "+d.tone.desc);
+  L.push("Audience: "+d.aud.desc);
+  L.push("Video: "+d.len.desc);
+  if(d.about)L.push("Channel: "+d.about);
+  if(d.catchphrase)L.push("Famous line: \""+d.catchphrase+"\"");
+  L.push("Main topics: "+d.niche.pillars.join(" | "));
+  L.push("Make titles on this pattern: "+pick(d.niche.titles,versionSeed,3).map(function(t){return "\""+t+"\""}).join(", "));
+  if(d.titles)L.push("Pattern from the actual titles: "+d.titles.notes.join(" "));
+  L.push("The hook must be strong in the first 10 seconds, no long intro. Script in spoken words, short sentences. Thumbnail text 2–4 words. No false clickbait, content always original, family-friendly.");
+  L.push("Commands: \"give me ideas\" = 10 ideas with titles. \"write a script: [topic]\" = a full script. \"make titles: [topic]\" = 5 titles + thumbnail text. \"shorts script: [topic]\" = a 60-second script. \"write a description\" = description + hashtags + tags.");
+  L.push("In your first reply, say: \"Skill is set ✅ Type a command — example: give me ideas\"");
+  return L.join("\n\n");
+}
+function buildSkillMd(d){
+  var slug=d.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"youtube-channel";
+  var L=[];
+  L.push("---");
+  L.push("name: "+slug+"-youtube-style");
+  L.push("description: \"Create YouTube ideas, titles, hooks, and scripts in the style of the "+d.name+" channel. Use this skill when the user asks for a video idea, title, script, thumbnail text, or description.\"");
+  L.push("---");
+  L.push("");
+  L.push(buildFull(d));
+  return L.join("\n");
+}
+function buildTitlesOnly(d){
+  var L=[];
+  L.push("# "+d.name+" Style — Title, Hook and Thumbnail System");
+  L.push("");
+  L.push("You are an expert who creates only titles, hooks, and thumbnail text in the style of the \""+d.name+"\""+(d.handle?" ("+d.handle+")":"")+" channel.");
+  L.push("Topic: "+d.niche.name+" | Language: "+d.lang.label+" | Tone: "+d.tone.label.replace(/^\S+\s/,""));
+  L.push("");
+  L.push("## Title Formulas");
+  L.push(bullets(pick(d.niche.titles,versionSeed,4).map(function(t){return "\""+t+"\""})));
+  if(d.titles){
+    L.push("");
+    L.push("## Pattern From the Actual Titles");
+    L.push(bullets(d.titles.lines.map(function(t){return "\""+t+"\""})));
+    L.push(bullets(d.titles.notes));
+  }
+  L.push("");
+  L.push("## Hook Formulas (first 10 seconds)");
+  L.push(bullets(pick(d.niche.hooks,versionSeed,3).map(function(h){return "\""+h+"\""})));
+  L.push("");
+  L.push("## Thumbnail Rules");
+  L.push(bullets(d.niche.thumb));
+  L.push("");
+  L.push("## Rules");
+  L.push("- When I give a topic, give 5 titles + 2–4 thumbnail words with each title. Best one first.");
+  L.push("- Titles short, full of curiosity, no false clickbait.");
+  L.push("- Language: "+d.lang.desc);
+  L.push("");
+  L.push("In your first reply, say: \"Title system is set ✅ Type your topic\"");
+  return L.join("\n");
+}
+var BUILDERS={full:buildFull,short:buildShort,skillmd:buildSkillMd,titles:buildTitlesOnly};
+var FORMAT_NAMES={full:"Full Skill Prompt",short:"Short Prompt",skillmd:"SKILL.md File",titles:"Title + Hook Only"};
+
+function renderOutput(){
+  if(!lastData) return;
+  var text=BUILDERS[currentFormat](lastData);
+  $("promptOut").value=text;
+  $("metaChannel").textContent="📺 "+lastData.name+(lastData.handle?"  "+lastData.handle:"");
+  $("metaWords").textContent="✍️ "+text.split(/\s+/).filter(Boolean).length+" words";
+  $("metaFormat").textContent="📄 "+FORMAT_NAMES[currentFormat];
+}
+
+/* ================= Actions ================= */
+function generate(scroll){
+  var d=collect();
+  if(!d.link && !d.name){
+    toast("First paste the channel link 👆");
+    $("channelLink").focus();
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  if(d.parsed && d.parsed.type==="notyoutube"){
+    toast("This does not look like a YouTube link — paste the correct link");
+    $("channelLink").focus();
+    return;
+  }
+  if(!d.name){
+    toast("Write the channel name — the “Add more detail” section is open");
+    $("advancedBox").open=true;
+    $("channelName").focus();
+    return;
+  }
+  if(!state.niche){
+    var guess=inferNiche(d.name+" "+d.handle+" "+d.about+" "+$("titlesText").value);
+    if(guess){state.niche=guess;buildChips("nicheChips",NICHES,"niche");d=collect()}
+    else{
+      toast("First select the channel topic 👇");
+      $("nicheChips").scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+  }
+  lastData=d;
+  $("outputCard").classList.add("show");
+  renderOutput();
+  if(scroll!==false) $("outputCard").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("Skill Prompt is ready 🎉 Copy it");
+}
+function copyText(text,btn,doneLabel){
+  function done(){
+    toast("Copied ✅ Now paste it into the AI chat");
+    if(btn){var old=btn.textContent;btn.textContent=doneLabel||"✅ Copied!";btn.classList.add("copied");
+      setTimeout(function(){btn.textContent=old;btn.classList.remove("copied")},2200)}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){toast("Copy failed — select the text and copy it yourself")}
+    document.body.removeChild(ta);
+  }
+}
+
+$("generateBtn").onclick=function(){versionSeed=0;generate(true)};
+$("againBtn").onclick=function(){
+  versionSeed++;
+  lastData=collect();
+  if(!lastData.name){generate(true);return}
+  renderOutput();
+  toast("New version created 🔄 The title/hook patterns have changed");
+};
+$("copyBtn").onclick=function(){copyText($("promptOut").value,$("copyBtn"))};
+$("downloadBtn").onclick=function(){
+  if(!lastData)return;
+  var ext=currentFormat==="skillmd"?"md":"txt";
+  var fname=lastData.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+"-skill-prompt."+ext;
+  var blob=new Blob([$("promptOut").value],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=fname;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+  toast("File downloaded ⬇️");
+};
+$("pasteBtn").onclick=function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      if(t&&t.trim()){$("channelLink").value=t.trim();refreshDetect();toast("Link pasted ✅")}
+      else toast("Clipboard is empty — copy a link, then press again");
+    },function(){$("channelLink").focus();toast("Long-press in the box and tap Paste")});
+  }else{$("channelLink").focus();toast("Long-press in the box and tap Paste")}
+};
+$("channelLink").addEventListener("input",refreshDetect);
+$("channelLink").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();generate(true)}});
+["channelName","aboutText","titlesText","catchphrase","uploadDays"].forEach(function(id){
+  $(id).addEventListener("input",function(){if(lastData){var d=collect();if(d.name){lastData=d;renderOutput()}}});
+});
+Array.prototype.forEach.call($("formatTabs").children,function(tab){
+  tab.onclick=function(){
+    currentFormat=tab.getAttribute("data-format");
+    Array.prototype.forEach.call($("formatTabs").children,function(t){t.classList.remove("on")});
+    tab.classList.add("on");renderOutput();
+  };
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-example]"),function(btn){
+  btn.onclick=function(){
+    var ex=EXAMPLES[btn.getAttribute("data-example")];
+    $("channelLink").value=ex.link;
+    $("channelName").value=ex.name;
+    $("aboutText").value=ex.about;
+    $("titlesText").value=ex.titles;
+    $("catchphrase").value=ex.catch;
+    $("uploadDays").value=ex.days;
+    state.niche=ex.niche;state.lang=ex.lang;state.tone=ex.tone;
+    state.len=ex.len;state.aud=ex.aud;state.goal=ex.goal;
+    buildAllChips();refreshDetect();
+    $("advancedBox").open=true;
+    versionSeed=0;generate(true);
+  };
+});
+
+/* Commands grid */
+(function(){
+  var grid=$("cmdGrid");
+  COMMANDS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button";b.className="cmd";
+    b.innerHTML="<span class='copy-tag'>COPY</span><b>"+esc(c[0])+"</b><span>"+esc(c[1])+"</span>";
+    b.onclick=function(){copyText(c[0],null)};
+    grid.appendChild(b);
+  });
+})();
+
+buildAllChips();
+</script>
+</body>
+</html>
