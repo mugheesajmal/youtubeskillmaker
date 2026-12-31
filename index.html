@@ -31,7 +31,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sa
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:1060px;margin:0 auto;padding:0 16px 56px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+@media (min-width:900px){.wrap{padding:0 28px 64px}.hero{margin:0 -28px;padding:44px 40px 38px}.hero h1{max-width:760px}.hero p{max-width:720px}.card{padding:26px}.cmd-grid{grid-template-columns:repeat(3,1fr)}}
 
 /* ---------- Hero ---------- */
 .hero{background:var(--dark);color:#fff;margin:0 -16px;padding:34px 20px 30px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
@@ -136,6 +137,8 @@ details[open] summary::after{content:"–"}
   padding:14px 22px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.3);transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* laptop-fix desktop overrides */
+@media (min-width:900px){.wrap{padding:0 28px 64px}.hero{margin:0 -28px;padding:44px 40px 38px}.hero h1{max-width:760px}.hero p{max-width:720px}.card{padding:26px}.cmd-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -276,7 +279,7 @@ details[open] summary::after{content:"–"}
       <div class="step-num">✓</div>
       <div>
         <h2>After pasting the prompt, type these commands</h2>
-        <p>Tap any command to copy it. Type it in the AI chat after the prompt.</p>
+        <p>Click any command to copy it. Type it in the AI chat after the prompt.</p>
       </div>
     </div>
     <div class="cmd-grid" id="cmdGrid"></div>
@@ -942,8 +945,8 @@ $("pasteBtn").onclick=function(){
     navigator.clipboard.readText().then(function(t){
       if(t&&t.trim()){$("channelLink").value=t.trim();refreshDetect();toast("Link pasted ✅")}
       else toast("Clipboard is empty — copy a link, then press again");
-    },function(){$("channelLink").focus();toast("Long-press in the box and tap Paste")});
-  }else{$("channelLink").focus();toast("Long-press in the box and tap Paste")}
+    },function(){$("channelLink").focus();toast("Paste your link in the box (Ctrl+V or long-press Paste)")});
+  }else{$("channelLink").focus();toast("Paste your link in the box (Ctrl+V or long-press Paste)")}
 };
 $("channelLink").addEventListener("input",refreshDetect);
 $("channelLink").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();generate(true)}});
@@ -970,7 +973,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-example]"),functio
     state.len=ex.len;state.aud=ex.aud;state.goal=ex.goal;
     buildAllChips();refreshDetect();
     $("advancedBox").open=true;
-    versionSeed=0;generate(true);
+    versionSeed=0;generate(false);document.querySelectorAll('.card')[1].scrollIntoView({behavior:'smooth',block:'start'});
   };
 });
 
